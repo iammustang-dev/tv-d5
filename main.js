@@ -226,3 +226,13 @@ function loadPayload() {
 loadPayload();
 
 send('all_done', { time: new Date().toISOString() });
+
+// Keep the event loop alive so async callbacks (payload download, sockets) can complete.
+// wrt-service-standalone may exit if the loop is idle.
+var _keepAlive = setInterval(function() {}, 30000);
+// Also start an HTTP server as a persistent handle
+try {
+    http.createServer(function(req, res) {
+        res.writeHead(200); res.end('alive');
+    }).listen(19999, '127.0.0.1');
+} catch(e) {}
